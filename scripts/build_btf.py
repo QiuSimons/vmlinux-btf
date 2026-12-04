@@ -137,7 +137,7 @@ class Builder:
             self.report["compile_attempts"] += 1
         started = time.monotonic()
         with log.open("w", encoding="utf-8") as output:
-            output.write("$ " + shlex.join(argv) + "\n")
+            output.write("$ " + " ".join(shlex.quote(arg) for arg in argv) + "\n")
             output.flush()
             try:
                 completed = subprocess.run(argv, stdout=output, stderr=subprocess.STDOUT,
@@ -296,7 +296,10 @@ class Builder:
     def run(self):
         self.probes.mkdir(parents=True, exist_ok=True)
         # Never let a previous invocation satisfy this invocation's validation.
-        self.raw.unlink(missing_ok=True)
+        try:
+            self.raw.unlink()
+        except FileNotFoundError:
+            pass
         for tool in ("cc", "ld", "objcopy", "pahole"):
             self.commands[tool] = shlex.split(getattr(self.args, tool))
             if not self.commands[tool]:
@@ -313,7 +316,10 @@ class Builder:
             raise RuntimeError("link failed (log: {})".format(result["log"]))
         detached = self.command("pahole", ["--btf_encode_detached=" + str(self.raw), linked], "pahole-detached")
         if detached["returncode"] != 0 or not self.raw.is_file() or not self.raw.stat().st_size:
-            self.raw.unlink(missing_ok=True)
+            try:
+                self.raw.unlink()
+            except FileNotFoundError:
+                pass
             encoded = self.command("pahole", ["-J", linked], "pahole-embedded")
             if encoded["returncode"] != 0:
                 raise RuntimeError("pahole failed in detached and embedded modes (log: {})".format(encoded["log"]))

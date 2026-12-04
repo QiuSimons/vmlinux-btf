@@ -5,7 +5,7 @@ OpenWrt package providing detached BTF for CO-RE eBPF programs on kernels withou
 ## Requirements
 
 - OpenWrt buildroot or SDK with prepared target kernel headers and configuration.
-- Host Python >= 3.8 and `pahole` >= 1.22 (`dwarves`). Python is not needed on the router.
+- Host Python >= 3.7 and `pahole` >= 1.22 (`dwarves`). Python is not needed on the router.
 - RANDSTRUCT disabled. Randomized layouts require the original kernel build plugins and seed; the build rejects this configuration.
 
 ## Build
